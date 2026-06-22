@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Data Analysis Tool</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 0.95em;
+        }
+
+        .upload-section {
+            background: #f8f9fa;
+            border: 2px dashed #667eea;
+            border-radius: 8px;
+            padding: 30px;
+            text-align: center;
+            margin-bottom: 30px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .upload-section:hover {
+            background: #f0f2ff;
+            border-color: #764ba2;
+        }
+
+        .upload-section input[type="file"] {
+            display: none;
+        }
+
+        .upload-text {
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .upload-hint {
+            color: #999;
+            font-size: 0.85em;
+        }
+
+        .file-name {
+            color: #667eea;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        .question-section {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 0.95em;
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.95em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-analyze {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            flex: 1;
+        }
+
+        .btn-analyze:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-analyze:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-reset {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-reset:hover {
+            background: #d0d0d0;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            color: #667eea;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .results-section {
+            display: none;
+            margin-top: 40px;
+            padding-top: 40px;
+            border-top: 2px solid #eee;
+        }
+
+        .results-section.show {
+            display: block;
+        }
+
+        .validation-results {
+            background: #f8f9fa;
+            border-radius: 6px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .validation-item {
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .validation-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .error-badge {
+            background: #fee;
+            color: #c33;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.85em;
+            margin-right: 10px;
+        }
+
+        .warning-badge {
+            background: #ffeaa7;
+            color: #f39c12;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.85em;
+            margin-right: 10px;
+        }
+
+        .success-badge {
+            background: #d4edda;
+            color: #155724;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.85em;
+            margin-right: 10px;
+        }
+
+        .analysis-section {
+            background: #f8f9fa;
+            border-radius: 6px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .analysis-title {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .analysis-content {
+            line-height: 1.6;
+            color: #555;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .error-message {
+            background: #fee;
+            border: 1px solid #fcc;
+            color: #c33;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 20px;
+        }
+
+        .metadata {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .metadata-item {
+            margin: 5px 0;
+        }
+
+        .metadata-label {
+            font-weight: 600;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 AI Data Analysis Tool</h1>
+        <p class="subtitle">Upload CSV → Smart Validation → Intelligent Analysis → Structured Insights</p>
+
+        <form id="analysisForm">
+            <!-- File Upload -->
+            <div class="upload-section" id="uploadSection">
+                <div class="upload-text">📤 Click to upload CSV or drag & drop</div>
+                <div class="upload-hint">Supports up to 16MB • .csv files only</div>
+                <input type="file" id="csvFile" accept=".csv" required>
+                <div class="file-name" id="fileName"></div>
+            </div>
+
+            <!-- Optional Question -->
+            <div class="question-section">
+                <label for="question">💡 Ask a specific question (optional)</label>
+                <textarea id="question" placeholder="e.g., 'What are the top 5 trends?' or 'Which customers are at risk?'"></textarea>
+                <small style="color: #999; display: block; margin-top: 5px;">Leave blank for general analysis</small>
+            </div>
+
+            <!-- Buttons -->
+            <div class="button-group">
+                <button type="submit" class="btn-analyze" id="analyzeBtn">Analyze Data</button>
+                <button type="reset" class="btn-reset">Clear</button>
+            </div>
+        </form>
+
+        <!-- Loading -->
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Analyzing your data... This may take a moment.</p>
+        </div>
+
+        <!-- Results -->
+        <div class="results-section" id="resultsSection">
+            <!-- Metadata -->
+            <div class="metadata" id="metadata"></div>
+
+            <!-- Validation Results -->
+            <div id="validationResults"></div>
+
+            <!-- Column Semantics -->
+            <div id="columnSemantics"></div>
+
+            <!-- Analysis -->
+            <div class="analysis-section" id="analysisResults"></div>
+
+            <!-- Errors -->
+            <div id="errors"></div>
+        </div>
+    </div>
+
+    <script>
+        const uploadSection = document.getElementById('uploadSection');
+        const csvFile = document.getElementById('csvFile');
+        const fileName = document.getElementById('fileName');
+        const analysisForm = document.getElementById('analysisForm');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const loading = document.getElementById('loading');
+        const resultsSection = document.getElementById('resultsSection');
+
+        // Drag & drop
+        uploadSection.addEventListener('click', () => csvFile.click());
+
+        uploadSection.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadSection.style.background = '#f0f2ff';
+        });
+
+        uploadSection.addEventListener('dragleave', () => {
+            uploadSection.style.background = '#f8f9fa';
+        });
+
+        uploadSection.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadSection.style.background = '#f8f9fa';
+            csvFile.files = e.dataTransfer.files;
+            updateFileName();
+        });
+
+        csvFile.addEventListener('change', updateFileName);
+
+        function updateFileName() {
+            if (csvFile.files[0]) {
+                fileName.textContent = `✓ ${csvFile.files[0].name} selected`;
+            } else {
+                fileName.textContent = '';
+            }
+        }
+
+        // Form submission
+        analysisForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            if (!csvFile.files[0]) {
+                alert('Please select a CSV file');
+                return;
+            }
+
+            // Show loading
+            loading.style.display = 'block';
+            resultsSection.classList.remove('show');
+            analyzeBtn.disabled = true;
+
+            const formData = new FormData();
+            formData.append('file', csvFile.files[0]);
+            
+            const question = document.getElementById('question').value;
+            if (question) {
+                formData.append('question', question);
+            }
+
+            try {
+                const response = await fetch('/api/analyze', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    displayResults(result);
+                } else {
+                    displayError(result);
+                }
+            } catch (error) {
+                displayError({ error: error.message });
+            } finally {
+                loading.style.display = 'none';
+                analyzeBtn.disabled = false;
+            }
+        });
+
+        function displayResults(result) {
+            // Metadata
+            const metadata = document.getElementById('metadata');
+            const validation = result.validation || {};
+            metadata.innerHTML = `
+                <div class="metadata-item">
+                    <span class="metadata-label">Rows:</span> ${validation.metadata?.row_count || 'N/A'}
+                </div>
+                <div class="metadata-item">
+                    <span class="metadata-label">Columns:</span> ${validation.metadata?.column_count || 'N/A'}
+                </div>
+                <div class="metadata-item">
+                    <span class="metadata-label">Data Summary:</span> ${result.context_summary || 'N/A'}
+                </div>
+            `;
+
+            // Validation
+            const validationDiv = document.getElementById('validationResults');
+            let validationHTML = '';
+
+            if (validation.errors && validation.errors.length > 0) {
+                validationHTML += '<div class="validation-results"><div class="analysis-title">⚠️ Validation Errors</div>';
+                validation.errors.forEach(err => {
+                    validationHTML += `<div class="validation-item"><span class="error-badge">ERROR</span>${err}</div>`;
+                });
+                validationHTML += '</div>';
+            }
+
+            if (validation.warnings && validation.warnings.length > 0) {
+                validationHTML += '<div class="validation-results"><div class="analysis-title">📌 Warnings</div>';
+                validation.warnings.forEach(warn => {
+                    validationHTML += `<div class="validation-item"><span class="warning-badge">WARNING</span>${warn}</div>`;
+                });
+                validationHTML += '</div>';
+            }
+
+            if (!validation.errors || validation.errors.length === 0) {
+                validationHTML += '<div class="validation-results"><div class="validation-item"><span class="success-badge">✓</span>CSV validation passed</div></div>';
+            }
+
+            validationDiv.innerHTML = validationHTML;
+
+            // Column Semantics
+            const columnDiv = document.getElementById('columnSemantics');
+            if (result.column_semantics) {
+                const semantics = result.column_semantics;
+                let semanticsHTML = '<div class="validation-results"><div class="analysis-title">🏷️ Column Analysis</div>';
+
+                Object.entries(semantics).forEach(([col, sem]) => {
+                    semanticsHTML += `<div class="validation-item">
+                        <strong>${col}:</strong> ${sem.category} (${sem.type || 'N/A'}) - ${sem.importance}
+                    </div>`;
+                });
+
+                semanticsHTML += '</div>';
+                columnDiv.innerHTML = semanticsHTML;
+            }
+
+            // Analysis
+            const analysisDiv = document.getElementById('analysisResults');
+            analysisDiv.innerHTML = `
+                <div class="analysis-title">📊 Analysis Results</div>
+                <div class="analysis-content">${escapeHtml(result.analysis)}</div>
+            `;
+
+            resultsSection.classList.add('show');
+        }
+
+        function displayError(error) {
+            const errorsDiv = document.getElementById('errors');
+            errorsDiv.innerHTML = `
+                <div class="error-message">
+                    <strong>Error:</strong> ${error.error || 'Unknown error occurred'}
+                </div>
+            `;
+            resultsSection.classList.add('show');
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
